@@ -4,9 +4,11 @@ PiNet is a class from the pinet.py module of the net package and is intended to 
 As mentioned above, the primary goals of this class are to promote an abstract, robust, and high-performance networking interface for the car's main computers. As such, PiNet makes use of sockets and threads in close conjunction with each network connection being handled on a separate thread to avoid blocking application code and each other. In order to facilitate this, it was necessary to split the incoming and outgoing data operations onto separate threads, leading to the response key system that will be described further below. In addition to this, as directed network requests often require a server-client relationship, the class can be initialized in a separate mode for both roles. It is intended for the car's systems computer to instantiate a server while separate computers, such as those serving the UI, will act as clients.
 ## Data Format
 As the amount of data expected to be handled by PiNet is relatively low and to ease debugging efforts as the car project progresses, PiNet automatically converts information to and from JSON format for transmission. Although somewhat opaque to the users of PiNet, the format of these JSON messages is as follows:
-Data transmission occurs in one of three types, each consisting of a dictionary with several keys within:
+Data transmission occurs in one of three types, each consisting of a dictionary with several keys within. The arrow indicates the format of the response if any and the dictionaries are show from immediately before or after conversion to JSON:
 * Messages - A unidirectional update or notice that can be sent by servers or clients to make the peer aware of something:
-`"{"type": "msg", "msg": msg: str}"`
+`{"type": "msg", "msg": msg}` where 'msg' is the contents to be sent as a string.
+* Requests - A bidirectional query for information that can be sent by servers or clients to set or get a variable by name: `{"type": ["get"|"set"], "name": name, "value": value} -> {"responseKey": int, "response": [any|bool]}` where name refers to the desired variable and value is to be assigned to the variable if the type is "set". "response" will be any type if its being returned by a "get" request or True if a "set" request was successful.
+* Actions - A type of request that triggers a controller action in the systems computer. It can only be sent by a client:`{"type": "action", "name": name, "args": [any...]} -> {"responseKey": int, "response": any}` where name refers to the desired action and the tuple "args" are the calling arguments for the action itself. "response" will be the return value of the action name.
 
 # Using PiNet in Practice
 ## Server
